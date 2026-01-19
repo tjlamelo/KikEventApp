@@ -1,0 +1,7 @@
+{
+  "name": "KikEventApp",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
