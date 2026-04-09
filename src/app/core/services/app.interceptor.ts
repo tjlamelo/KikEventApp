@@ -5,9 +5,13 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { UserHelper } from '../../shared/helpers/user';
 import { LocalStorage } from '../../shared/helpers/localStorage';
+import { UiToastService } from '../../shared/services/ui-toast.service';
+import { environment } from '../../../environments/environment';
 
 export const appInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
+  const toastService = inject(UiToastService);
+  const isApiCall = req.url.startsWith(environment.apiUrl);
 
   // 1. GESTION DU TOKEN D'AUTHENTIFICATION
   let authReq = req;
@@ -22,11 +26,19 @@ export const appInterceptor: HttpInterceptorFn = (req, next) => {
   return next(authReq).pipe(
     tap((event) => {
       if (event instanceof HttpResponse) {
-        // Keep hook for future centralized success handling.
+        if (!isApiCall) {
+          return;
+        }
+        const message = extractApiMessage(event.body);
+        const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
+        // Ne pas spammer l'utilisateur avec des toasts sur les requetes de lecture.
+        if (message && isMutation) {
+          void toastService.showSuccess(message);
+        }
       }
     }),
     catchError((error: HttpErrorResponse) => {
-      return handleHttpError(error, router);
+      return handleHttpError(error, router, toastService, isApiCall, req);
     })
   );
 };
@@ -37,7 +49,10 @@ export const appInterceptor: HttpInterceptorFn = (req, next) => {
  */
 function handleHttpError(
   error: HttpErrorResponse,
-  router: Router
+  router: Router,
+  toastService: UiToastService,
+  isApiCall: boolean,
+  req: HttpRequest<unknown>
 ): Observable<never> {
   let message = error.error?.message || 'Une erreur est survenue';
 
@@ -81,6 +96,20 @@ function handleHttpError(
     }
   }
 
-  console.error('[HTTP ERROR]', error.status, message);
+  // Pas de toast sur les requetes de lecture (GET), meme en erreur.
+  const shouldSilence = req.method === 'GET';
+
+  if (isApiCall && !shouldSilence) {
+    void toastService.showError(message);
+    console.error('[HTTP ERROR]', error.status, message);
+  }
   return throwError(() => error);
+}
+
+function extractApiMessage(body: any): string {
+  if (!body) return '';
+  if (typeof body?.message === 'string' && body.message.trim().length > 0) {
+    return body.message.trim();
+  }
+  return '';
 }

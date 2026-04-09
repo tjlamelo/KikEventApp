@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { IsGuestGuard } from './shared/guards/isGuest.guard';
 import { IsAuthenticateGuard } from './shared/guards/isAuth.guard';
+import { RoleGuard } from './shared/guards/Role.guard';
 
 export const routes: Routes = [
   
@@ -28,6 +29,32 @@ export const routes: Routes = [
     path: 'settings',
     canActivate: [IsAuthenticateGuard],
     loadComponent: () => import('./views/settings/settings.page').then( m => m.SettingsPage)
+  },
+  {
+    path: 'profile',
+    pathMatch: 'full',
+    redirectTo: 'settings'
+  },
+  {
+    path: 'my-tickets',
+    canActivate: [IsAuthenticateGuard],
+    loadComponent: () => import('./views/my-tickets/my-tickets.page').then(m => m.MyTicketsPage)
+  },
+  {
+    path: 'scan',
+    canActivate: [IsAuthenticateGuard, RoleGuard],
+    data: { roles: ['CONTROLER', 'CONTROLLER'] },
+    loadComponent: () => import('./views/scan/scan.page').then(m => m.ScanPage)
+  },
+  {
+    path: 'organizer-requests',
+    canActivate: [IsAuthenticateGuard],
+    loadComponent: () => import('./views/organizer-requests/organizer-requests.page').then(m => m.OrganizerRequestsPage)
+  },
+  {
+    path: 'events',
+    canActivate: [IsAuthenticateGuard],
+    loadComponent: () => import('./views/events/events.page').then(m => m.EventsPage)
   },
   
   {

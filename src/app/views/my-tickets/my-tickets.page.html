@@ -1,0 +1,109 @@
+<app-top-header 
+  title="Mes Pass" 
+  [subtitle]="tickets.length + ' réservations actives'">
+</app-top-header>
+
+<ion-content [fullscreen]="true">
+  <div class="px-6 pt-6">
+    <div class="relative w-full p-6 overflow-hidden bg-slate-900 rounded-[2.5rem] shadow-2xl shadow-indigo-200">
+      <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500 rounded-full opacity-20 blur-3xl"></div>
+      
+      <div class="relative z-10 flex flex-col gap-4">
+        <div class="flex items-center gap-2">
+          <div class="px-2 py-1 text-[8px] font-black tracking-widest text-white uppercase bg-indigo-600 rounded-md">
+            À venir
+          </div>
+          <span class="text-[10px] font-bold text-slate-400">Prochain scan dans 3 jours</span>
+        </div>
+        
+        <div>
+          <h2 class="text-2xl font-black leading-tight text-white truncate">
+            {{ tickets[0].event }}
+          </h2>
+          <p class="flex items-center gap-1 text-sm font-medium text-slate-400">
+            <ion-icon name="location" class="text-indigo-400"></ion-icon>
+            {{ tickets[0].place }}
+          </p>
+        </div>
+
+        <button class="flex items-center justify-center w-full gap-2 py-3 mt-2 text-xs font-black tracking-widest text-white uppercase transition-all bg-indigo-600 shadow-lg rounded-2xl active:scale-95 shadow-indigo-900/40">
+          <ion-icon name="qr-code" class="text-lg"></ion-icon>
+          Ouverture rapide
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <section class="mt-10">
+    <div class="flex items-end justify-between px-6 mb-6">
+      <div class="flex flex-col">
+        <h2 class="text-xs font-black tracking-[0.2em] uppercase text-indigo-600/40">Archive digitale</h2>
+        <h3 class="text-xl font-black tracking-tight text-slate-900">Tous mes tickets</h3>
+      </div>
+      <button class="flex items-center gap-1 px-4 py-2 transition-all bg-indigo-50/50 hover:bg-indigo-100 rounded-2xl active:scale-95 group">
+        <span class="text-[10px] font-black text-indigo-600 uppercase tracking-widest">Voir tout</span>
+        <ion-icon name="arrow-forward" class="text-indigo-600 transition-transform group-hover:translate-x-1"></ion-icon>
+      </button>
+    </div>
+
+    <div class="flex gap-5 px-6 pb-12 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-pl-6">
+      
+      <article *ngFor="let ticket of tickets; let i = index" 
+        class="flex-shrink-0 w-[82%] sm:w-[320px] snap-start group relative rounded-[2.8rem] bg-white shadow-[0_25px_60px_rgba(79,70,229,0.06)] border border-slate-50 transition-all duration-500 hover:shadow-indigo-100 active:scale-[0.96]">
+        
+        <div class="absolute z-20 top-6 left-6">
+          <div [class]="'flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md shadow-sm border ' + 
+            (ticket.status === 'Valide' ? 'bg-emerald-50/80 border-emerald-100 text-emerald-700' : 'bg-amber-50/80 border-amber-100 text-amber-700')">
+            <div [class]="'w-1.5 h-1.5 rounded-full ' + (ticket.status === 'Valide' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500')"></div>
+            <span class="text-[9px] font-black uppercase tracking-tighter">{{ ticket.status }}</span>
+          </div>
+        </div>
+
+        <div class="p-6 pt-16">
+          <div class="flex items-start justify-between mb-8">
+            <div class="min-w-0 pr-4">
+              <span class="text-[9px] font-black text-indigo-600/40 uppercase tracking-widest">Reference #{{ ticket.id }}</span>
+              <h3 class="mt-1 text-xl font-black leading-tight tracking-tight truncate text-slate-900">
+                {{ ticket.event }}
+              </h3>
+            </div>
+            <div class="flex items-center justify-center w-14 h-14 text-slate-900 bg-slate-50 rounded-[1.5rem] group-hover:bg-slate-900 group-hover:text-white transition-all duration-300 shadow-inner">
+              <ion-icon name="qr-code" class="text-2xl"></ion-icon>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-6 mb-8">
+            <div class="space-y-1">
+              <p class="text-[8px] font-black text-slate-400 uppercase tracking-widest">Calendrier</p>
+              <div class="flex items-center gap-2">
+                 <ion-icon name="calendar" class="text-indigo-600"></ion-icon>
+                 <span class="text-xs font-extrabold text-slate-700">{{ ticket.date.split(' ')[0] }} {{ ticket.date.split(' ')[1] }}</span>
+              </div>
+            </div>
+            <div class="pl-4 space-y-1 border-l border-slate-100">
+              <p class="text-[8px] font-black text-slate-400 uppercase tracking-widest">Localisation</p>
+              <div class="flex items-center gap-2">
+                 <ion-icon name="location" class="text-indigo-600"></ion-icon>
+                 <span class="text-xs font-extrabold truncate text-slate-700">{{ ticket.place.split(' ')[0] }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative flex items-center justify-center h-px mb-8">
+            <div class="w-full border-t-[3px] border-dotted border-slate-100"></div>
+            <div class="absolute w-10 h-10 rounded-full shadow-inner -left-11 bg-slate-50 ring-4 ring-white"></div>
+            <div class="absolute w-10 h-10 rounded-full shadow-inner -right-11 bg-slate-50 ring-4 ring-white"></div>
+          </div>
+
+          <button class="w-full py-4 text-[10px] font-black tracking-[0.2em] text-indigo-600 uppercase transition-all bg-indigo-50/50 hover:bg-indigo-600 hover:text-white rounded-2xl group-hover:shadow-lg group-hover:shadow-indigo-100">
+            Détails de la réservation
+          </button>
+        </div>
+      </article>
+      
+      <div class="flex-shrink-0 w-2"></div>
+    </div>
+  </section>
+</ion-content>
+
+<app-bottom-nav></app-bottom-nav>

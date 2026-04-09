@@ -1,0 +1,32 @@
+<app-top-header title="Scan billets" subtitle="Controle acces"></app-top-header>
+
+<ion-content [fullscreen]="true">
+  <div class="p-5 pb-28 space-y-5">
+    <section class="rounded-3xl bg-slate-900 text-white p-5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-indigo-200 font-black">Scanner QR</p>
+          <h2 class="text-xl font-extrabold">Pret pour verification</h2>
+        </div>
+        <ion-icon name="qr-code-outline" class="text-4xl text-indigo-300"></ion-icon>
+      </div>
+      <button class="mt-5 w-full rounded-2xl bg-indigo-500 py-3 text-sm font-bold">Demarrer scan (mock)</button>
+    </section>
+
+    <section class="space-y-3">
+      <h3 class="text-sm font-black uppercase tracking-wider text-slate-800">Derniers scans</h3>
+      <article *ngFor="let item of lastScans" class="rounded-2xl bg-white p-4 ring-1 ring-slate-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="font-bold text-slate-900 truncate">{{ item.attendee }}</p>
+          <p class="text-xs text-slate-500">{{ item.ticketId }} - {{ item.at }}</p>
+        </div>
+        <ion-icon [name]="item.result === 'accepted' ? 'checkmark-circle-outline' : 'close-circle-outline'"
+          [class.text-emerald-500]="item.result === 'accepted'"
+          [class.text-red-500]="item.result !== 'accepted'"
+          class="text-2xl"></ion-icon>
+      </article>
+    </section>
+  </div>
+</ion-content>
+
+<app-bottom-nav></app-bottom-nav>

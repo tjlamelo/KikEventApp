@@ -17,7 +17,7 @@ export class RoleGuard implements CanActivate {
     if (hasRole) return true;
 
     console.warn('RoleGuard blocked access, expected roles:', expectedRoles);
-    this.router.navigate(['/unauthorized']);
+    this.router.navigate(['/dashboard']);
     return false;
   }
 }

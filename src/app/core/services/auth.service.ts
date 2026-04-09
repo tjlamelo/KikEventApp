@@ -9,6 +9,7 @@ import ResponseType from '../models/api_resp.model';
 import { environment } from '../../../environments/environment';
 import { LocalStorage } from '../../shared/helpers/localStorage';
 import { UserHelper } from '../../shared/helpers/user';
+import { UserService } from './user.service';
 
 export interface AuthUser {
   id: number;
@@ -23,6 +24,7 @@ export interface AuthUser {
 export class AuthService {
   private httpClient = inject(HttpClient);
   private router = inject(Router);
+  private userService = inject(UserService);
   private readonly AUTH_URL = '/auth';
   private readonly ME_URL = '/me';
 
@@ -95,6 +97,7 @@ export class AuthService {
   }
 
   logout(): void {
+    this.userService.clearCurrentUserCache();
     this.userSubject.next(null);
     UserHelper.logoutUser();
     this.router.navigate(['/login']);

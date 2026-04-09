@@ -1,0 +1,161 @@
+<app-top-header title="Devenir Organisateur" subtitle="Certification & Business"></app-top-header>
+
+<ion-content [fullscreen]="true">
+  <div class="max-w-xl p-6 pb-32 mx-auto space-y-10">
+
+    <div class="relative overflow-hidden rounded-[2.5rem] bg-slate-900 p-8 shadow-2xl">
+      <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500 rounded-full blur-[80px] opacity-30"></div>
+      
+      <div class="relative z-10">
+        <div class="flex items-center justify-between mb-6">
+          <span class="text-[10px] font-black tracking-[0.2em] text-indigo-300 uppercase">Statut de certification</span>
+          <div *ngIf="isLoading" class="flex gap-1">
+            <div class="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce"></div>
+            <div class="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:0.2s]"></div>
+          </div>
+        </div>
+
+        <div *ngIf="!organizerStatus" class="flex items-center gap-5">
+          <div class="flex items-center justify-center text-white border w-14 h-14 rounded-2xl bg-white/10 border-white/10">
+            <ion-icon name="ribbon-outline" class="text-3xl"></ion-icon>
+          </div>
+          <div>
+            <h4 class="text-lg font-black text-white">Prêt pour l'étape pro ?</h4>
+            <p class="text-xs font-medium text-slate-400">Certifiez votre compte pour publier.</p>
+          </div>
+        </div>
+
+        <div *ngIf="organizerStatus" class="space-y-6">
+          <div class="flex items-center gap-4">
+            <div [class]="'w-14 h-14 rounded-2xl flex items-center justify-center border ' + 
+              (organizerStatus === 'PENDING' ? 'bg-amber-500/10 border-amber-500/20 text-amber-500' : 
+               organizerStatus === 'APPROVED' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500' : 
+               'bg-red-500/10 border-red-500/20 text-red-500')">
+              <ion-icon [name]="organizerStatus === 'PENDING' ? 'time' : (organizerStatus === 'APPROVED' ? 'checkmark-done' : 'close-circle')" class="text-3xl"></ion-icon>
+            </div>
+            <div>
+              <h4 [class]="'text-xl font-black ' + 
+                (organizerStatus === 'PENDING' ? 'text-amber-500' : 
+                 organizerStatus === 'APPROVED' ? 'text-emerald-500' : 'text-red-500')">
+                {{ organizerStatus === 'PENDING' ? 'Analyse en cours' : 
+                   organizerStatus === 'APPROVED' ? 'Organisateur Certifié' : 'Dossier Refusé' }}
+              </h4>
+              <!-- <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">ID: #{{ me?.id?.substring(0,8) }}</p> -->
+            </div>
+          </div>
+
+          <div *ngIf="organizerRejectionReason" class="p-4 border bg-red-500/10 border-red-500/20 rounded-2xl">
+            <p class="text-xs italic leading-relaxed text-red-400">
+              "{{ organizerRejectionReason }}"
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="canSubmitNewRequest" class="space-y-8 animate-in fade-in slide-in-from-bottom-4">
+      <div class="px-2">
+        <h3 class="text-2xl font-black tracking-tight text-slate-900">Soumettre votre dossier</h3>
+        <p class="text-sm font-medium text-slate-500">Devenez un partenaire officiel KikEvent.</p>
+      </div>
+
+      <form #organizerForm="ngForm" (ngSubmit)="onSubmitOrganizerRequest(organizerForm)" class="space-y-6">
+        
+        <div class="flex p-2 bg-slate-100 rounded-[2rem] shadow-inner">
+          <button type="button" (click)="organizerType = 'INDIVIDUAL'"
+            [class]="'flex-1 py-4 text-[10px] font-black rounded-[1.5rem] transition-all ' + (organizerType === 'INDIVIDUAL' ? 'bg-white text-indigo-600 shadow-lg' : 'text-slate-400')">
+            INDIVIDUEL
+          </button>
+          <button type="button" (click)="organizerType = 'COMPANY'"
+            [class]="'flex-1 py-4 text-[10px] font-black rounded-[1.5rem] transition-all ' + (organizerType === 'COMPANY' ? 'bg-white text-indigo-600 shadow-lg' : 'text-slate-400')">
+            ENTREPRISE
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <div class="group space-y-1.5">
+            <label class="text-[10px] font-black uppercase text-slate-400 ml-4">Nom Public</label>
+            <input type="text" name="organizerDisplayName" [(ngModel)]="organizerDisplayName" required
+              class="w-full h-16 px-6 bg-slate-50 border-2 border-transparent rounded-[1.8rem] text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-100 focus:ring-4 focus:ring-indigo-50/50 outline-none transition-all shadow-sm"
+              placeholder="Ex: KikEvent Cameroon" />
+          </div>
+
+          <div class="group space-y-1.5">
+            <label class="text-[10px] font-black uppercase text-slate-400 ml-4">Présentation</label>
+            <textarea name="organizerBiography" [(ngModel)]="organizerBiography" rows="3"
+              class="w-full p-6 bg-slate-50 border-2 border-transparent rounded-[1.8rem] text-sm font-medium text-slate-600 focus:bg-white focus:border-indigo-100 outline-none transition-all resize-none shadow-sm"
+              placeholder="Décrivez votre activité..."></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-[10px] font-black uppercase text-slate-400 ml-4">Type de Doc</label>
+              <input type="text" name="organizerDocumentType" [(ngModel)]="organizerDocumentType" required
+                class="w-full h-14 px-6 bg-slate-50 border-transparent rounded-[1.5rem] text-xs font-bold shadow-sm outline-none focus:bg-white transition-all"
+                placeholder="CNI, Passeport..." />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-[10px] font-black uppercase text-slate-400 ml-4">Numéro</label>
+              <input type="text" name="organizerDocumentNumber" [(ngModel)]="organizerDocumentNumber"
+                class="w-full h-14 px-6 bg-slate-50 border-transparent rounded-[1.5rem] text-xs font-bold shadow-sm outline-none focus:bg-white transition-all"
+                placeholder="N° document" />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] font-black uppercase text-slate-400 ml-4">Lien du justificatif</label>
+            <div class="relative">
+              <input type="url" name="organizerFileUrl" [(ngModel)]="organizerFileUrl" required
+                class="w-full h-16 pl-6 pr-14 bg-indigo-50/30 border-2 border-dashed border-indigo-100 rounded-[1.8rem] text-xs font-bold text-indigo-600 outline-none focus:bg-white transition-all"
+                placeholder="Lien Drive, Dropbox ou Cloud" />
+              <ion-icon name="cloud-upload-outline" class="absolute text-xl text-indigo-400 -translate-y-1/2 right-6 top-1/2"></ion-icon>
+            </div>
+          </div>
+
+          <div *ngIf="organizerType === 'COMPANY'" 
+            class="p-6 bg-slate-900 rounded-[2.5rem] space-y-4 animate-in zoom-in-95 duration-300">
+            <h4 class="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em] text-center mb-4">Infos Corporate</h4>
+            <input type="text" name="companyLegalName" [(ngModel)]="companyLegalName"
+              class="w-full h-12 px-5 text-xs text-white transition-all border outline-none bg-white/5 border-white/10 rounded-xl focus:border-indigo-500"
+              placeholder="Raison sociale" />
+            <input type="text" name="companyRegistrationNumber" [(ngModel)]="companyRegistrationNumber"
+              class="w-full h-12 px-5 text-xs text-white transition-all border outline-none bg-white/5 border-white/10 rounded-xl focus:border-indigo-500"
+              placeholder="N° RCCM" />
+            <input type="email" name="companyContactEmail" [(ngModel)]="companyContactEmail"
+              class="w-full h-12 px-5 text-xs text-white transition-all border outline-none bg-white/5 border-white/10 rounded-xl focus:border-indigo-500"
+              placeholder="Email professionnel" />
+          </div>
+        </div>
+
+        <button type="submit" [disabled]="!canSubmitNewRequest || isSubmitting"
+          class="w-full h-18 rounded-[2rem] bg-indigo-600 text-white font-black text-xs uppercase tracking-[0.2em] shadow-2xl shadow-indigo-200 active:scale-95 transition-all flex items-center justify-center gap-3">
+          <span *ngIf="!isSubmitting">Transmettre le dossier</span>
+          <ion-spinner *ngIf="isSubmitting" name="crescent" color="light"></ion-spinner>
+          <ion-icon *ngIf="!isSubmitting" name="arrow-forward" class="text-lg"></ion-icon>
+        </button>
+      </form>
+    </div>
+
+    <div *ngIf="requests.length > 0" class="pt-10 border-t border-slate-100">
+      <h3 class="mb-6 ml-2 text-xs font-black tracking-widest uppercase text-slate-400">Historique des demandes</h3>
+      <div class="space-y-4">
+        <div *ngFor="let req of requests" 
+          class="flex items-center gap-4 p-5 transition-all bg-white border shadow-sm rounded-3xl border-slate-50 active:bg-slate-50">
+          <div class="flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-50 text-slate-400">
+            <ion-icon [name]="(req?.organizerProfile?.type || req?.organizer_profile?.type) === 'COMPANY' ? 'business' : 'person'"></ion-icon>
+          </div>
+          <div class="flex-1">
+            <h4 class="text-sm font-black text-slate-900">{{ req?.organizerProfile?.displayName || req?.organizer_profile?.displayName }}</h4>
+            <p class="text-[9px] font-bold text-indigo-500 uppercase tracking-tighter">{{ req?.document?.status }}</p>
+          </div>
+          <div class="text-[9px] font-black text-slate-300 uppercase tracking-tighter">
+            {{ req?.document?.documentType }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</ion-content>
+
+<app-bottom-nav></app-bottom-nav>

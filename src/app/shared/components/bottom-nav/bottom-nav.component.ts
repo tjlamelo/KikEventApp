@@ -7,10 +7,10 @@ import {
   compassOutline, 
   ticketOutline, 
   scanOutline, 
-  personOutline, 
-  gridOutline 
+  personOutline
 } from 'ionicons/icons';
 import { IonIcon } from '@ionic/angular/standalone';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-bottom-nav',
@@ -20,20 +20,32 @@ import { IonIcon } from '@ionic/angular/standalone';
   
 })
 export class BottomNavComponent {
-  // Navigation adaptée aux objectifs fonctionnels de KikEvent [cite: 21]
-  readonly navItems = [
+  private readonly baseNavItems: Array<{ label: string; path: string; icon: string; isCentral?: boolean }> = [
     { label: 'Explorer', path: '/dashboard', icon: 'compass-outline' },
     { label: 'Billets', path: '/my-tickets', icon: 'ticket-outline' },
-    { label: 'Scan', path: '/scan', icon: 'scan-outline', isCentral: true },
-    { label: 'Admin', path: '/admin', icon: 'grid-outline' },
-    { label: 'Profil', path: '/profile', icon: 'person-outline' },
+    { label: 'Profil', path: '/settings', icon: 'person-outline' },
   ];
+
+  // Admin retire du mobile: interface admin dediee.
+  get navItems() {
+    const items = [...this.baseNavItems];
+
+    const isController = this.authService.hasAnyRole(['CONTROLER', 'CONTROLLER']);
+    if (isController) {
+      items.splice(2, 0, { label: 'Scan', path: '/scan', icon: 'scan-outline', isCentral: true });
+    }
+
+    return items;
+  }
 
   activePath = '';
 
-  constructor(private readonly router: Router) {
+  constructor(
+    private readonly router: Router,
+    private readonly authService: AuthService
+  ) {
     // Enregistrement des icônes nécessaires [cite: 62, 125]
-    addIcons({ compassOutline, ticketOutline, scanOutline, personOutline, gridOutline });
+    addIcons({ compassOutline, ticketOutline, scanOutline, personOutline });
     
     this.activePath = this.router.url;
     this.router.events

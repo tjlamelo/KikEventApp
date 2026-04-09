@@ -1,0 +1,90 @@
+<app-top-header title="Événements" subtitle="Découvrez et réservez"></app-top-header>
+
+<ion-content [fullscreen]="true">
+  <div class="px-6 pt-4 space-y-6">
+    <div class="relative group">
+      <div class="absolute inset-y-0 flex items-center transition-colors pointer-events-none left-5 text-slate-400 group-focus-within:text-indigo-600">
+        <ion-icon name="search-outline"></ion-icon>
+      </div>
+      <input type="text" placeholder="Rechercher un événement..." 
+        class="w-full pl-12 pr-6 text-sm font-bold transition-all border-none outline-none h-14 rounded-2xl bg-slate-100 text-slate-900 focus:ring-2 focus:ring-indigo-600/20">
+    </div>
+
+    <div class="flex gap-3 pb-2 overflow-x-auto no-scrollbar">
+      <button *ngFor="let cat of ['Tous', 'Concert', 'Tech', 'Gala', 'Formation']" 
+        class="flex-shrink-0 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm"
+        [class]="cat === 'Tous' ? 'bg-indigo-600 text-white shadow-indigo-100' : 'bg-white text-slate-500 border border-slate-50'">
+        {{ cat }}
+      </button>
+    </div>
+  </div>
+
+  <div class="px-6 py-6 pb-32 space-y-8">
+    <div *ngFor="let event of events" 
+      class="group relative rounded-[2.8rem] bg-white overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.04)] border border-slate-50 transition-all active:scale-[0.98]">
+      
+      <div class="relative w-full h-64 overflow-hidden">
+        <img [src]="event.image" class="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110" />
+        
+        <div class="absolute px-4 py-2 border top-5 right-5 backdrop-blur-xl bg-white/20 border-white/30 rounded-2xl">
+          <span class="text-xs italic font-black text-white">
+            {{ event.price === 0 ? 'FREE' : event.price + ' FCFA' }}
+          </span>
+        </div>
+
+        <div class="absolute bottom-4 left-4 right-4 p-4 backdrop-blur-md bg-black/30 border border-white/10 rounded-[2rem] flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <div class="flex items-center justify-center w-8 h-8 text-white bg-indigo-500 rounded-full">
+              <ion-icon name="star" class="text-xs"></ion-icon>
+            </div>
+            <span class="text-xs font-black text-white">{{ event.rating }}</span>
+          </div>
+          <p class="text-[10px] font-black text-white uppercase tracking-widest flex items-center gap-1">
+            <ion-icon name="calendar-outline" class="text-indigo-400"></ion-icon>
+            {{ event.date.split(' ')[0] }}
+          </p>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <div class="mb-6">
+          <h3 class="mb-2 text-xl font-black leading-tight text-slate-900">{{ event.title }}</h3>
+          <p class="flex items-center gap-1 text-xs font-bold text-slate-400">
+            <ion-icon name="location" class="text-indigo-600"></ion-icon> 
+            {{ event.location }}
+          </p>
+        </div>
+
+        <div *ngIf="expandedEventId === event.id" 
+          class="p-4 mb-6 text-xs leading-relaxed bg-slate-50 rounded-2xl text-slate-600 animate-in fade-in">
+          {{ event.description }}
+        </div>
+
+        <div class="flex gap-3">
+          <button (click)="toggleDetails(event.id)"
+            class="flex items-center justify-center transition-all border w-14 h-14 rounded-2xl border-slate-100 text-slate-900 active:bg-slate-50">
+            <ion-icon [name]="expandedEventId === event.id ? 'chevron-up' : 'information-circle-outline'" class="text-xl"></ion-icon>
+          </button>
+
+          <button
+            [disabled]="event.price === 0 || isPaid(event.id) || processingPaymentEventId === event.id"
+            (click)="simulatePayment(event)"
+            [class]="'flex-1 h-14 rounded-2xl flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] transition-all shadow-lg ' + 
+              (isPaid(event.id) ? 'bg-emerald-500 text-white shadow-emerald-100' : 'bg-slate-900 text-white shadow-slate-200 disabled:opacity-50')">
+            
+            <ng-container *ngIf="!isPaid(event.id); else paidState">
+              <ion-icon *ngIf="processingPaymentEventId !== event.id" name="card-outline" class="text-lg"></ion-icon>
+              <ion-spinner *ngIf="processingPaymentEventId === event.id" name="crescent" color="light"></ion-spinner>
+              <span>{{ processingPaymentEventId === event.id ? 'Traitement...' : (event.price === 0 ? 'Accès Libre' : 'Réserver ma place') }}</span>
+            </ng-container>
+
+            <ng-template #paidState>
+              <ion-icon name="checkmark-circle" class="text-lg"></ion-icon>
+              <span>Place Réservée</span>
+            </ng-template>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content> <app-bottom-nav></app-bottom-nav>

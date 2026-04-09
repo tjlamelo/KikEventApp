@@ -1,0 +1,18 @@
+<app-top-header title="Mon profil" subtitle="Informations personnelles"></app-top-header>
+
+<ion-content [fullscreen]="true">
+  <div class="p-5 pb-28 space-y-4">
+    <section class="rounded-3xl bg-white p-5 ring-1 ring-slate-100 shadow-[0_10px_25px_rgba(0,0,0,0.05)]">
+      <p class="text-xs uppercase tracking-widest font-black text-indigo-600">{{ profile.role }}</p>
+      <h2 class="mt-1 text-2xl font-black text-slate-900">{{ profile.name }}</h2>
+    </section>
+
+    <section class="rounded-3xl bg-white p-5 ring-1 ring-slate-100 shadow-[0_10px_25px_rgba(0,0,0,0.05)] space-y-3">
+      <p class="flex items-center gap-3 text-sm text-slate-700"><ion-icon name="mail-outline"></ion-icon>{{ profile.email }}</p>
+      <p class="flex items-center gap-3 text-sm text-slate-700"><ion-icon name="call-outline"></ion-icon>{{ profile.phone }}</p>
+      <p class="flex items-center gap-3 text-sm text-slate-700"><ion-icon name="location-outline"></ion-icon>{{ profile.city }}</p>
+    </section>
+  </div>
+</ion-content>
+
+<app-bottom-nav></app-bottom-nav>
