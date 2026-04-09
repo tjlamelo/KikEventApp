@@ -1,20 +1,48 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import { FormsModule, NgForm } from '@angular/forms';
+import { IonContent, IonIcon } from '@ionic/angular/standalone';
+import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { LoginService } from './services/login.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule]
+  imports: [IonIcon, IonContent, CommonModule, FormsModule, RouterLink]
 })
 export class LoginPage implements OnInit {
+  email = '';
+  password = '';
+  isSubmitting = false;
 
-  constructor() { }
+  constructor(
+    private readonly loginService: LoginService,
+    private readonly authService: AuthService
+  ) { }
 
   ngOnInit() {
   }
 
+  onLogin(form: NgForm): void {
+    if (form.invalid || this.isSubmitting) {
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.loginService
+      .submit({
+        email: this.email.trim(),
+        password: this.password
+      })
+      .pipe(finalize(() => (this.isSubmitting = false)))
+      .subscribe();
+  }
+
+  onGoogleLogin(): void {
+    this.authService.startGoogleAuth();
+  }
 }

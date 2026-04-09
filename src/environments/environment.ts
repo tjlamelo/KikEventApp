@@ -4,11 +4,11 @@
 
 export const environment = {
   production: false,
-      baseUrl: 'http://localhost:8080',
-    apiUrl: 'http://localhost:8080/api/v1',
-    
-    appName: 'KikEvent',
-    version: '1.0.0'
+  baseUrl: 'https://api.vps.jbis.cm/',
+  apiUrl: 'https://api.vps.jbis.cm/api/v1',
+  googleAuthStartPath: 'oauth2/authorization/google',
+  appName: 'KikEvent',
+  version: '1.0.0'
 
 };
 

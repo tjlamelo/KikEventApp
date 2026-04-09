@@ -1,5 +1,5 @@
 type ResponseType<T> = {
-    code: number,
+    status: number,
     data: T,
     message: string
 }

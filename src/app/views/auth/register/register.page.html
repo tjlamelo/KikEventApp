@@ -1,13 +1,96 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>register</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="--background-transparent">
+  <div class="flex flex-col justify-center min-h-full px-6 py-10 mb-20">
+    
+    <div class="sm:mx-auto sm:w-full sm:max-w-sm">
+      <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">
+        Créer un compte
+      </h2>
+      <p class="mt-2 text-sm text-slate-500">
+        Rejoignez-nous et commencez à gérer vos événements dès aujourd'hui.
+      </p>
+    </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">register</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-sm">
+      <form class="space-y-5" #registerForm="ngForm" (ngSubmit)="onRegister(registerForm)">
+        
+        <div>
+          <label class="block ml-1 text-sm font-semibold text-slate-700">Nom complet</label>
+          <div class="relative mt-1">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <ion-icon name="person-outline" class="text-slate-400"></ion-icon>
+            </div>
+            <input type="text" required name="username" [(ngModel)]="username"
+              class="block w-full rounded-2xl border-0 py-3.5 pl-10 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 outline-none transition-all"
+              placeholder="Ex: Joël Tchassem">
+          </div>
+        </div>
+
+        <div>
+          <label class="block ml-1 text-sm font-semibold text-slate-700">Email</label>
+          <div class="relative mt-1">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <ion-icon name="mail-outline" class="text-slate-400"></ion-icon>
+            </div>
+            <input type="email" required name="email" [(ngModel)]="email"
+              class="block w-full rounded-2xl border-0 py-3.5 pl-10 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 outline-none transition-all"
+              placeholder="nom@exemple.com">
+          </div>
+        </div>
+
+        <div>
+          <label class="block ml-1 text-sm font-semibold text-slate-700">Mot de passe</label>
+          <div class="relative mt-1">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <ion-icon name="lock-closed-outline" class="text-slate-400"></ion-icon>
+            </div>
+            <input type="password" required minlength="8" name="password" [(ngModel)]="password"
+              class="block w-full rounded-2xl border-0 py-3.5 pl-10 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 outline-none transition-all"
+              placeholder="Minimum 8 caractères">
+          </div>
+        </div>
+
+        <div>
+          <label class="block ml-1 text-sm font-semibold text-slate-700">Téléphone</label>
+          <div class="relative mt-1">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <ion-icon name="call-outline" class="text-slate-400"></ion-icon>
+            </div>
+            <input type="number" required name="phoneNumber" [(ngModel)]="phoneNumber"
+              class="block w-full rounded-2xl border-0 py-3.5 pl-10 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 outline-none transition-all"
+              placeholder="Ex: 699123456">
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" [disabled]="isSubmitting"
+            class="w-full flex justify-center rounded-2xl bg-indigo-600 px-4 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-100 hover:bg-indigo-500 active:scale-[0.98] transition-all">
+            {{ isSubmitting ? 'Création...' : 'Créer mon compte' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="relative mt-8">
+        <div class="absolute inset-0 flex items-center" aria-hidden="true">
+          <div class="w-full border-t border-slate-100"></div>
+        </div>
+        <div class="relative flex justify-center text-xs uppercase">
+          <span class="px-4 font-medium bg-white text-slate-400">Ou s'inscrire avec</span>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <button type="button" (click)="onGoogleRegister()" class="flex w-full items-center justify-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-inset ring-slate-200 hover:bg-slate-50 transition-colors">
+          <ion-icon name="logo-google" class="text-xl text-red-500"></ion-icon>
+          <span>Google</span>
+        </button>
+      </div>
+
+      <p class="mt-8 text-sm text-center text-slate-500">
+        Déjà un compte ? 
+        <a routerLink="/login" class="font-bold text-indigo-600 transition-colors hover:text-indigo-500">Se connecter</a>
+      </p>
+    </div>
+  </div>
 </ion-content>
+
+<!-- <app-bottom-nav></app-bottom-nav> -->

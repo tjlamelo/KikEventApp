@@ -2,43 +2,31 @@ import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse, HttpR
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, throwError } from 'rxjs';
-import { catchError, finalize, tap } from 'rxjs/operators';
-import { LoaderService } from '../../shared/components/loader/service/loader.service';
-import { ToastService } from '../../shared/components/toast/service/toast.service';
+import { catchError, tap } from 'rxjs/operators';
 import { UserHelper } from '../../shared/helpers/user';
 import { LocalStorage } from '../../shared/helpers/localStorage';
 
-type ToastType = 'success' | 'error' | 'warning' | 'info' | 'danger';
-
 export const appInterceptor: HttpInterceptorFn = (req, next) => {
-  const loaderService = inject(LoaderService);
-  const toastService = inject(ToastService);
   const router = inject(Router);
-
-  loaderService.show();
 
   // 1. GESTION DU TOKEN D'AUTHENTIFICATION
   let authReq = req;
   if (UserHelper.isConnect()) {
     authReq = req.clone({
       setHeaders: {
-        Authorization: `Bearer ${LocalStorage.getItem('jbis_space_token')}`
+        Authorization: `Bearer ${LocalStorage.getItem('KIKEVENTADMIN_space_token')}`
       }
     });
   }
 
   return next(authReq).pipe(
     tap((event) => {
-      // On peut intercepter les succès ici si besoin (ex: logs de debug)
       if (event instanceof HttpResponse) {
-        // Optionnel : On pourrait logger event.body.message ici
+        // Keep hook for future centralized success handling.
       }
     }),
-    finalize(() => {
-      loaderService.hide();
-    }),
     catchError((error: HttpErrorResponse) => {
-      return handleHttpError(error, toastService, router);
+      return handleHttpError(error, router);
     })
   );
 };
@@ -49,16 +37,12 @@ export const appInterceptor: HttpInterceptorFn = (req, next) => {
  */
 function handleHttpError(
   error: HttpErrorResponse,
-  toastService: ToastService,
   router: Router
 ): Observable<never> {
-  let type: ToastType = 'error';
-  let timeout = 5000;
-  
-  // On récupère le message envoyé par BaseResponse (Backend)
-  // error.error correspond au JSON retourné par ton buildResponse(...)
   let message = error.error?.message || 'Une erreur est survenue';
 
+  // On récupère le message envoyé par BaseResponse (Backend)
+  // error.error correspond au JSON retourné par ton buildResponse(...)
   if (error.error instanceof ErrorEvent) {
     // Erreur côté Client (Réseau/Navigateur)
     message = 'Erreur réseau - Vérifiez votre connexion';
@@ -69,7 +53,6 @@ function handleHttpError(
         message = 'Serveur injoignable (CORS ou Down)';
         break;
       case 400:
-        type = 'warning'; // Bad Request (ex: validation de formulaire)
         break;
       case 401:
         message = error.error?.message || 'Session expirée - Reconnexion requise';
@@ -80,17 +63,13 @@ function handleHttpError(
         router.navigate(['/']);
         break;
       case 404:
-        type = 'info';
         message = error.error?.message || 'Ressource introuvable';
         break;
       case 409:
-        type = 'warning'; // Conflict (ex: profil déjà existant)
         break;
       case 422:
-        type = 'warning'; // Unprocessable Entity
         break;
       case 500:
-        type = 'danger';
         message = 'Erreur serveur interne (500)';
         break;
       case 503:
@@ -102,6 +81,6 @@ function handleHttpError(
     }
   }
 
-  toastService.show(type, message, timeout);
+  console.error('[HTTP ERROR]', error.status, message);
   return throwError(() => error);
 }

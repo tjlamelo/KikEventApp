@@ -1,13 +1,83 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>login</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="--background-transparent">
+  <div class="flex flex-col justify-center min-h-full px-6 py-12 lg:px-8">
+    
+    <div class="sm:mx-auto sm:w-full sm:max-w-sm">
+      <div class="flex justify-center">
+        <div class="p-3 bg-blue-600 shadow-lg rounded-2xl shadow-blue-200">
+          <ion-icon name="flash" class="block text-3xl text-white"></ion-icon>
+        </div>
+      </div>
+      <h2 class="mt-6 text-3xl font-extrabold tracking-tight text-center text-gray-900">
+        Bienvenue
+      </h2>
+      <p class="mt-2 text-sm text-center text-gray-500">
+        Accédez à votre espace personnel
+      </p>
+    </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">login</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
+      <form class="space-y-6" #loginForm="ngForm" (ngSubmit)="onLogin(loginForm)">
+        
+        <div>
+          <label class="block text-sm font-medium leading-6 text-gray-900">Adresse Email</label>
+          <div class="relative mt-2">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <ion-icon name="mail-outline" class="text-gray-400"></ion-icon>
+            </div>
+            <input type="email" required name="email" [(ngModel)]="email"
+              class="block w-full py-3 pl-10 text-gray-900 transition-all border-0 shadow-sm outline-none rounded-xl ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6"
+              placeholder="nom@exemple.com">
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between">
+            <label class="block text-sm font-medium leading-6 text-gray-900">Mot de passe</label>
+            <div class="text-sm">
+              <a href="#" class="font-semibold text-blue-600 hover:text-blue-500">Oublié ?</a>
+            </div>
+          </div>
+          <div class="relative mt-2">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <ion-icon name="lock-closed-outline" class="text-gray-400"></ion-icon>
+            </div>
+            <input type="password" required name="password" [(ngModel)]="password"
+              class="block w-full py-3 pl-10 text-gray-900 transition-all border-0 shadow-sm outline-none rounded-xl ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6"
+              placeholder="••••••••">
+          </div>
+        </div>
+
+        <div>
+          <button type="submit" [disabled]="isSubmitting"
+            class="flex justify-center w-full px-3 py-3 text-sm font-semibold leading-6 text-white transition-transform bg-blue-600 shadow-md rounded-xl shadow-blue-200 hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-95">
+            {{ isSubmitting ? 'Connexion...' : 'Se connecter' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-10">
+        <div class="relative">
+          <div class="absolute inset-0 flex items-center" aria-hidden="true">
+            <div class="w-full border-t border-gray-200"></div>
+          </div>
+          <div class="relative flex justify-center text-sm font-medium leading-6">
+            <span class="px-6 text-gray-400 bg-white">Ou continuer avec</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 mt-6">
+          <button type="button" (click)="onGoogleLogin()" class="flex items-center justify-center w-full gap-3 px-3 py-3 text-sm font-semibold text-gray-900 transition-colors bg-white shadow-sm rounded-xl ring-1 ring-inset ring-gray-300 hover:bg-gray-50 active:bg-gray-100">
+            <ion-icon name="logo-google" class="text-xl text-red-500"></ion-icon>
+            <span class="text-sm font-semibold leading-6">Google</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="mt-10 text-sm text-center text-gray-500">
+        Pas de compte ? 
+        <a routerLink="/register" class="font-semibold leading-6 text-blue-600 hover:text-blue-500">Inscrivez-vous gratuitement</a>
+      </p>
+    </div>
+  </div>
 </ion-content>
+<!-- <app-bottom-nav></app-bottom-nav> -->

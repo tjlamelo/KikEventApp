@@ -35,3 +35,86 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+
+
+:host {
+  // On force le fond de la toolbar en blanc pur
+  --ion-toolbar-background: #ffffff;
+  --background: #ffffff;
+  
+  // On supprime toute bordure grise résiduelle
+  --border-color: transparent;
+  --ion-toolbar-border-color: transparent;
+
+  // Optimisation pour ton header personnalisé
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+ion-toolbar {
+  --background: #ffffff;
+  --border-width: 0;
+  // Assure que le contenu ne soit pas masqué par le gris par défaut
+  background-color: #ffffff; 
+}
+
+
+
+
+
+
+
+/* Global bottom navigation bar */
+ion-content {
+  --padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+.app-bottom-nav {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 999;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(17, 24, 39, 0.86);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(12px);
+}
+
+.app-bottom-nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 58px;
+  border-radius: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.app-bottom-nav__item ion-icon {
+  font-size: 22px;
+}
+
+.app-bottom-nav__item--active {
+  color: #ffffff;
+  background: rgba(59, 130, 246, 0.38);
+  box-shadow: 0 8px 16px rgba(59, 130, 246, 0.35);
+}
+
+.app-bottom-nav__item:active {
+  transform: translateY(1px) scale(0.98);
+}
