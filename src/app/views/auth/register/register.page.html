@@ -11,7 +11,7 @@
     </div>
 
     <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-sm">
-      <form class="space-y-5" #registerForm="ngForm" (ngSubmit)="onRegister(registerForm)">
+      <form class="space-y-5" #registerForm="ngForm" (ngSubmit)="onRegister(registerForm)" novalidate>
         
         <div>
           <label class="block ml-1 text-sm font-semibold text-slate-700">Nom complet</label>
@@ -61,9 +61,11 @@
           </div>
         </div>
 
+        <p *ngIf="formError" class="text-sm font-medium text-red-600 px-1">{{ formError }}</p>
+
         <div class="pt-2">
-          <button type="submit" [disabled]="isSubmitting"
-            class="w-full flex justify-center rounded-2xl bg-indigo-600 px-4 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-100 hover:bg-indigo-500 active:scale-[0.98] transition-all">
+          <button type="submit" [disabled]="isSubmitting || registerForm.invalid"
+            class="w-full flex justify-center rounded-2xl bg-indigo-600 px-4 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-100 hover:bg-indigo-500 active:scale-[0.98] transition-all disabled:opacity-60 disabled:pointer-events-none">
             {{ isSubmitting ? 'Création...' : 'Créer mon compte' }}
           </button>
         </div>

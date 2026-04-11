@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -21,6 +22,8 @@ export class RegisterPage implements OnInit {
   password = '';
   phoneNumber: number | null = null;
   isSubmitting = false;
+  /** Message metier affiche sous le formulaire (le toast interceptor reste la source principale). */
+  formError = '';
 
   constructor(
     private readonly registerService: RegisterService,
@@ -35,6 +38,8 @@ export class RegisterPage implements OnInit {
     if (form.invalid || this.isSubmitting || this.phoneNumber == null) {
       return;
     }
+
+    this.formError = '';
 
     const payload: RegisterRequest = {
       username: this.username.trim(),
@@ -52,7 +57,18 @@ export class RegisterPage implements OnInit {
           if (res.status === 201) {
             this.router.navigate(['/login']);
           }
-        }
+        },
+        error: (err: HttpErrorResponse) => {
+          // Evite "ERROR [object Object]" dans la console (subscribe sans error handler).
+          // Message utilisateur : deja affiche par app.interceptor (toast).
+          const msg =
+            typeof err.error?.message === 'string'
+              ? err.error.message
+              : err.status === 409
+                ? 'Cet email est deja utilise.'
+                : '';
+          this.formError = msg;
+        },
       });
   }
 
