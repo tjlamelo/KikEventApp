@@ -8,8 +8,12 @@ export const environment = {
   apiUrl: 'https://api.vps.jbis.cm/api/v1',
   googleAuthStartPath: 'oauth2/authorization/google',
   appName: 'KikEvent',
-  version: '1.0.0'
-
+  version: '1.0.0',
+  /**
+   * Android: necessite android/app/google-services.json + package = applicationId.
+   * Laisser false tant que Firebase n'est pas configure, sinon crash au demarrage (PushNotifications.register).
+   */
+  nativePushEnabled: false,
 };
 
 /*

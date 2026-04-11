@@ -7,6 +7,7 @@ import {
   PushNotificationSchema,
 } from '@capacitor/push-notifications';
 import { UiToastService } from '../../shared/services/ui-toast.service';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class PushNotificationService {
@@ -19,18 +20,26 @@ export class PushNotificationService {
       return;
     }
 
-    if (!this.listenersRegistered) {
-      await this.registerListeners();
-      this.listenersRegistered = true;
-    }
-
-    const permission = await PushNotifications.requestPermissions();
-    if (permission.receive !== 'granted') {
-      void this.toastService.showError('Permission notifications refusee');
+    if (!environment.nativePushEnabled) {
       return;
     }
 
-    await PushNotifications.register();
+    try {
+      if (!this.listenersRegistered) {
+        await this.registerListeners();
+        this.listenersRegistered = true;
+      }
+
+      const permission = await PushNotifications.requestPermissions();
+      if (permission.receive !== 'granted') {
+        void this.toastService.showError('Permission notifications refusee');
+        return;
+      }
+
+      await PushNotifications.register();
+    } catch (err) {
+      console.warn('[Push] Init skipped or failed (Firebase / config):', err);
+    }
   }
 
   private async registerListeners(): Promise<void> {
