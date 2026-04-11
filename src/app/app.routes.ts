@@ -43,7 +43,7 @@ export const routes: Routes = [
   {
     path: 'scan',
     canActivate: [IsAuthenticateGuard, RoleGuard],
-    data: { roles: ['CONTROLER', 'CONTROLLER'] },
+    data: { roles: ['CONTROLER', 'CONTROLLER', 'ADMIN'] },
     loadComponent: () => import('./views/scan/scan.page').then(m => m.ScanPage)
   },
   {
@@ -53,7 +53,6 @@ export const routes: Routes = [
   },
   {
     path: 'events',
-    canActivate: [IsAuthenticateGuard],
     loadComponent: () => import('./views/events/events.page').then(m => m.EventsPage)
   },
   

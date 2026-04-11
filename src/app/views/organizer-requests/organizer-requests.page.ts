@@ -7,6 +7,13 @@ import { IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
 import { BottomNavComponent } from '../../shared/components/bottom-nav/bottom-nav.component';
 import { AppTopHeaderComponent } from '../../shared/components/app-top-header/app-top-header.component';
 import { OrganizerVerificationPayload, UserService } from '../../core/services/user.service';
+import { AuthService } from '../../core/services/auth.service';
+import {
+  BillingPeriod,
+  MockPaymentMethod,
+  OrganizerSubscriptionService,
+  SubscriptionPlanRow
+} from '../../core/services/organizer-subscription.service';
 import { 
   ribbonOutline, 
   time, 
@@ -54,7 +61,20 @@ export class OrganizerRequestsPage implements OnInit {
   message = '';
   error = '';
 
-  constructor(private readonly userService: UserService) {
+  subscriptionPlans: SubscriptionPlanRow[] = [];
+  subscriptionInfo: unknown = null;
+  subLoading = false;
+  subError = '';
+  subBusy = false;
+  selectedPlanCode = '';
+  billingPeriod: BillingPeriod = 'MONTHLY';
+  paymentMethod: MockPaymentMethod = 'MTN_MOMO';
+
+  constructor(
+    private readonly userService: UserService,
+    private readonly authService: AuthService,
+    private readonly organizerSubscriptionService: OrganizerSubscriptionService
+  ) {
 
 
 addIcons({ 
@@ -77,6 +97,15 @@ addIcons({
     this.loadRequests();
   }
 
+  get showOrganizerSubscription(): boolean {
+    return this.organizerStatus === 'APPROVED' && this.authService.hasRole('ORGANIZER');
+  }
+
+  get activeSubscriptionPlanName(): string {
+    const d = this.subscriptionInfo as { plan?: { name?: string; code?: string } } | undefined;
+    return d?.plan?.name || d?.plan?.code || '';
+  }
+
   get canSubmitNewRequest(): boolean {
     return this.organizerStatus == null || this.organizerStatus === 'REJECTED';
   }
@@ -94,6 +123,9 @@ addIcons({
           this.requests = Array.isArray(data.requests) ? data.requests : [];
           this.organizerStatus = document.status ?? null;
           this.organizerRejectionReason = document.rejectionReason ?? null;
+          if (this.showOrganizerSubscription) {
+            this.loadSubscriptionBlock();
+          }
         },
         error: (err: HttpErrorResponse) => {
           this.error = err?.error?.message || 'Impossible de charger vos demandes.';
@@ -152,6 +184,63 @@ addIcons({
         error: (err: HttpErrorResponse) => {
           this.error = err?.error?.message || 'Echec de soumission de la demande.';
           this.loadRequests(true);
+        }
+      });
+  }
+
+  loadSubscriptionBlock(): void {
+    if (!this.showOrganizerSubscription) return;
+    this.subLoading = true;
+    this.subError = '';
+    this.organizerSubscriptionService.listPlans().subscribe({
+      next: (res) => {
+        this.subscriptionPlans = res.data?.plans ?? [];
+        if (!this.selectedPlanCode && this.subscriptionPlans.length) {
+          this.selectedPlanCode = this.subscriptionPlans[0].code;
+        }
+        this.organizerSubscriptionService.getMySubscription().subscribe({
+          next: (subRes) => {
+            if (subRes.status === 200) {
+              this.subscriptionInfo = subRes.data;
+            }
+          },
+          complete: () => {
+            this.subLoading = false;
+          },
+          error: () => {
+            this.subLoading = false;
+          }
+        });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.subLoading = false;
+        this.subError = err?.error?.message || 'Impossible de charger les offres.';
+      }
+    });
+  }
+
+  subscribeMock(): void {
+    if (!this.selectedPlanCode || this.subBusy) return;
+    this.subBusy = true;
+    this.organizerSubscriptionService
+      .mockCheckout({
+        planCode: this.selectedPlanCode,
+        billingPeriod: this.billingPeriod,
+        paymentMethod: this.paymentMethod
+      })
+      .pipe(finalize(() => (this.subBusy = false)))
+      .subscribe({
+        next: (res) => {
+          if (res.status === 200 || res.status === 201) {
+            this.organizerSubscriptionService.getMySubscription().subscribe((r) => {
+              if (r.status === 200) {
+                this.subscriptionInfo = r.data;
+              }
+            });
+          }
+        },
+        error: () => {
+          /* interceptor */
         }
       });
   }

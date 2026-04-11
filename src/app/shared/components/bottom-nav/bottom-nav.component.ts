@@ -30,7 +30,7 @@ export class BottomNavComponent {
   get navItems() {
     const items = [...this.baseNavItems];
 
-    const isController = this.authService.hasAnyRole(['CONTROLER', 'CONTROLLER']);
+    const isController = this.authService.hasAnyRole(['CONTROLER', 'CONTROLLER', 'ADMIN']);
     if (isController) {
       items.splice(2, 0, { label: 'Scan', path: '/scan', icon: 'scan-outline', isCentral: true });
     }

@@ -11,9 +11,17 @@
           <h2 class="text-2xl font-black leading-none tracking-tight text-slate-900">Mes Pass</h2>
           <p class="text-[10px] font-bold text-indigo-600 uppercase tracking-[0.2em] mt-1.5">Prochaines entrées</p>
         </div>
-        <button class="text-[11px] font-black text-slate-400 uppercase tracking-widest border-b-2 border-slate-100 pb-1">Voir tout</button>
+        <button type="button" (click)="goTo('/my-tickets')" class="text-[11px] font-black text-slate-400 uppercase tracking-widest border-b-2 border-slate-100 pb-1">Voir tout</button>
+      </div>
+
+      <div *ngIf="dashLoading" class="flex justify-center py-8 px-6">
+        <ion-spinner name="crescent" color="primary"></ion-spinner>
       </div>
       
+      <div *ngIf="!dashLoading && tickets.length === 0" class="px-6 pb-4 text-xs text-slate-500">
+        Aucun billet actif — parcourez les événements pour réserver.
+      </div>
+
       <div class="flex gap-5 px-6 overflow-x-auto no-scrollbar snap-x snap-mandatory">
         <article *ngFor="let ticket of tickets" 
           class="flex-shrink-0 w-[85%] sm:w-[320px] snap-center relative overflow-hidden rounded-[2.5rem] bg-slate-900 p-6 shadow-2xl shadow-indigo-200 group transition-all active:scale-95">
@@ -67,7 +75,9 @@
             
             <div class="absolute px-4 py-2 border shadow-sm top-5 right-5 bg-white/10 backdrop-blur-xl border-white/20 rounded-2xl">
               <span class="text-xs font-black text-white">
-                {{ event.price === 0 ? 'FREE' : event.price + ' FCFA' }}
+                <ng-container *ngIf="event.price === null">—</ng-container>
+                <ng-container *ngIf="event.price !== null && event.price === 0">GRATUIT</ng-container>
+                <ng-container *ngIf="event.price !== null && event.price !== 0">{{ event.price }} FCFA</ng-container>
               </span>
             </div>
 

@@ -136,6 +136,49 @@
       </form>
     </div>
 
+    <div *ngIf="showOrganizerSubscription" class="p-6 mt-8 space-y-4 border bg-indigo-50/40 border-indigo-100 rounded-[2rem]">
+      <h3 class="text-sm font-black tracking-widest uppercase text-indigo-800">Abonnement organisateur</h3>
+      <p *ngIf="subLoading" class="text-xs text-slate-500">Chargement…</p>
+      <p *ngIf="subError" class="text-xs text-red-600">{{ subError }}</p>
+      <p *ngIf="!subLoading && activeSubscriptionPlanName" class="text-sm font-bold text-slate-800">
+        Plan actuel : {{ activeSubscriptionPlanName }}
+      </p>
+      <p *ngIf="!subLoading && !activeSubscriptionPlanName && !subError" class="text-xs text-slate-600">
+        Choisissez une offre (paiement simulé pour les tests).
+      </p>
+      <div class="space-y-3" *ngIf="!subLoading && subscriptionPlans.length">
+        <label class="text-[10px] font-black uppercase text-slate-500 ml-1">Offre</label>
+        <select [(ngModel)]="selectedPlanCode" name="planCode"
+          class="w-full h-14 px-4 rounded-2xl bg-white border border-slate-200 text-sm font-bold text-slate-900">
+          <option *ngFor="let p of subscriptionPlans" [value]="p.code">{{ p.name }} ({{ p.code }})</option>
+        </select>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[10px] font-black uppercase text-slate-500 ml-1">Période</label>
+            <select [(ngModel)]="billingPeriod" name="billingPeriod"
+              class="w-full h-12 px-3 rounded-xl bg-white border border-slate-200 text-xs font-bold">
+              <option value="MONTHLY">Mensuel</option>
+              <option value="YEARLY">Annuel</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-black uppercase text-slate-500 ml-1">Paiement (test)</label>
+            <select [(ngModel)]="paymentMethod" name="paymentMethod"
+              class="w-full h-12 px-3 rounded-xl bg-white border border-slate-200 text-xs font-bold">
+              <option value="MTN_MOMO">MTN MoMo</option>
+              <option value="ORANGE_MONEY">Orange Money</option>
+              <option value="CARD_TEST">Carte test</option>
+              <option value="MOCK_WALLET">Portefeuille mock</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" (click)="subscribeMock()" [disabled]="subBusy || !selectedPlanCode"
+          class="w-full h-14 rounded-2xl bg-indigo-600 text-white font-black text-xs uppercase tracking-widest disabled:opacity-50">
+          {{ subBusy ? '…' : 'Valider (mock)' }}
+        </button>
+      </div>
+    </div>
+
     <div *ngIf="requests.length > 0" class="pt-10 border-t border-slate-100">
       <h3 class="mb-6 ml-2 text-xs font-black tracking-widest uppercase text-slate-400">Historique des demandes</h3>
       <div class="space-y-4">
